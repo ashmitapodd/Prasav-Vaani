@@ -1,0 +1,15 @@
+{
+  "name": "prasav-vaani",
+  "version": "0.1.0",
+  "description": "Hands-free, voice-first labour room partograph for Indian nurses",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

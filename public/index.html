@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prasav Vaani · Voice partograph for the labour room</title>
+  <meta name="description" content="Hands-free, voice-first WHO partograph for labour-room nurses. Speak readings in Hindi or English with gloved hands; get read-back, reminders and alert-line warnings.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c2185b'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif'%3Eप%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">प</span>
+      <div>
+        <h1>Prasav Vaani <span class="hi">प्रसव वाणी</span></h1>
+        <p class="sub">Voice partograph · Demo labour room</p>
+      </div>
+    </div>
+    <div class="controls">
+      <span id="clock" class="clock"></span>
+      <label>Language
+        <select id="lang">
+          <option value="hi">हिन्दी (hi-IN)</option>
+          <option value="en">English (en-IN)</option>
+        </select>
+      </label>
+      <label>Speech engine
+        <select id="engine">
+          <option value="browser">Browser (no key)</option>
+          <option value="sarvam" disabled>Sarvam: checking…</option>
+        </select>
+      </label>
+      <button id="mute" type="button">Mute voice</button>
+      <button id="reset" type="button" class="ghost">Reset demo</button>
+    </div>
+  </header>
+
+  <div id="alert-banner" class="alert-banner" hidden role="alert">
+    <span class="alert-icon">!</span>
+    <span id="alert-text"></span>
+    <span id="alert-hint" class="alert-hint"></span>
+    <button id="ack" type="button">Acknowledge</button>
+  </div>
+
+  <section class="voicebar">
+    <button id="start" type="button" class="start">Start shift (turn on microphone)</button>
+    <span id="mic" class="mic off">Mic off</span>
+    <span id="mode" class="mode idle"></span>
+    <span id="interim" class="interim"></span>
+  </section>
+
+  <main>
+    <section class="left">
+      <h2>Beds</h2>
+      <div id="beds" class="beds"></div>
+
+      <div class="panel chart-panel">
+        <div class="panel-head">
+          <h2 id="chart-title">Partograph</h2>
+          <button id="show-ref" type="button" class="ghost">Referral sheet</button>
+        </div>
+        <div id="chart"></div>
+        <p class="legend"><span class="lg alert"></span> Alert line (1 cm/hour from 4 cm) <span class="lg action"></span> Action line (4 hours later) <span class="lg band"></span> Normal FHR 110–160 <span class="lg unconf"></span> Unconfirmed</p>
+      </div>
+    </section>
+
+    <section class="right">
+      <div class="panel">
+        <h2>Conversation</h2>
+        <ul id="conversation" class="conversation"></ul>
+      </div>
+
+      <div class="panel">
+        <h2>Try saying</h2>
+        <p class="hint">Click a phrase to send it as if spoken, or speak it after pressing Start shift.</p>
+        <div id="samples" class="samples"></div>
+        <form id="typed" class="typed">
+          <input id="typed-input" type="text" placeholder="Type a command, e.g. bed 2 heart rate 150" autocomplete="off">
+          <button type="submit">Send</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Medical officer calls <small>(simulated)</small></h2>
+        <ul id="calls" class="calls"></ul>
+      </div>
+    </section>
+  </main>
+
+  <section class="panel audit-panel">
+    <h2>Audit log</h2>
+    <p class="hint">Every entry keeps the exact words heard, whether the nurse confirmed it, and what spoke it.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Bed</th><th>Action</th><th>Detail</th><th>Confirmed</th><th>Source</th><th>Words heard</th></tr></thead>
+        <tbody id="audit"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Prototype for India Runs on Voice. Alerts follow the WHO modified partograph and are computed by fixed rules, not AI.
+    Not a certified medical device. Data stays in this browser.
+  </footer>
+
+  <div id="referral" class="overlay" hidden>
+    <div class="sheet">
+      <div class="panel-head">
+        <h2>Referral partograph</h2>
+        <div>
+          <a id="ref-wa" class="btn" target="_blank" rel="noopener">Share on WhatsApp</a>
+          <button id="ref-print" type="button">Print / Save PDF</button>
+          <button id="ref-close" type="button" class="ghost">Close</button>
+        </div>
+      </div>
+      <div id="ref-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

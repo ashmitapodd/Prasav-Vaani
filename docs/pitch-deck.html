@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prasav Vaani · Pitch deck</title>
+<style>
+  @page { size: 297mm 167mm; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif; color: #1d1b1a; }
+  .slide { width: 297mm; height: 167mm; padding: 13mm 16mm; page-break-after: always; position: relative; overflow: hidden; background: #fff; }
+  .slide:last-child { page-break-after: auto; }
+  .slide::after { content: attr(data-n); position: absolute; right: 12mm; bottom: 7mm; color: #aaa; font-size: 10pt; }
+  .slide.title { background: #c2185b; color: #fff; display: flex; flex-direction: column; justify-content: center; }
+  .slide.title::after { color: #f8bbd0; }
+  h1 { font-size: 40pt; margin: 0 0 4mm; }
+  h1 small { font-size: 24pt; font-weight: 500; opacity: .9; margin-left: 4mm; }
+  h2 { font-size: 22pt; margin: 0 0 6mm; color: #c2185b; }
+  .title p { font-size: 17pt; margin: 2mm 0; max-width: 220mm; }
+  .title .meta { margin-top: 10mm; font-size: 12pt; opacity: .9; }
+  p, li { font-size: 12.5pt; line-height: 1.45; }
+  ul { margin: 0; padding-left: 6mm; }
+  li { margin-bottom: 1.8mm; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; }
+  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7mm; }
+  .big { font-size: 30pt; font-weight: 800; color: #c2185b; line-height: 1.1; }
+  .stat p { margin: 1mm 0 0; font-size: 11.5pt; }
+  .quote { font-size: 15pt; background: #fdf1f5; border-left: 4px solid #c2185b; padding: 4mm 6mm; margin: 0 0 5mm; }
+  table { border-collapse: collapse; width: 100%; font-size: 10.5pt; }
+  th, td { border-bottom: 1px solid #e4ddd5; padding: 2mm 2.5mm; text-align: left; vertical-align: top; }
+  th { background: #faf6f2; }
+  .src { font-size: 9pt; color: #777; position: absolute; left: 16mm; bottom: 7mm; right: 30mm; }
+  .flow { display: flex; gap: 3mm; align-items: stretch; margin: 3mm 0 6mm; }
+  .flow div { flex: 1; background: #fdf1f5; border-radius: 3mm; padding: 3mm; font-size: 11pt; }
+  .flow b { display: block; color: #c2185b; margin-bottom: 1mm; }
+  .tag { display: inline-block; background: #e8f5e9; color: #2e7d32; border-radius: 2mm; padding: .5mm 2mm; font-size: 10pt; font-weight: 600; }
+  .tight p, .tight li { font-size: 11.5pt; }
+</style>
+</head>
+<body>
+
+<section class="slide title" data-n="1">
+  <h1>Prasav Vaani <small>प्रसव वाणी</small></h1>
+  <p>A labour-room chart that listens.</p>
+  <p>Nurses speak each labour reading with gloved hands, in Hindi or English. Prasav Vaani reads it back, draws the WHO partograph, reminds her when checks are due, and calls the doctor the moment labour stops progressing.</p>
+  <p class="meta">India Runs on Voice (Scaler × Wispr Flow) · Healthcare track · Round 2 prototype<br>Working demo: docker compose up → http://localhost:3000 (no API key needed)</p>
+</section>
+
+<section class="slide" data-n="2">
+  <h2>The problem: the chart that should save mothers is filled in after the birth</h2>
+  <div class="cols">
+    <div>
+      <p>India's labour rooms must track every labour on the <b>partograph</b>. It's a WHO chart of cervical dilatation, fetal heart rate, contractions and the mother's vitals. When dilatation falls behind the <b>alert line</b> (1 cm per hour), labour is stalling and the woman may need a doctor, referral or a caesarean. The government's labour-room quality programme, LaQshya, requires it.</p>
+      <p>In practice, the chart is barely used:</p>
+      <ul>
+        <li>A study of 141 public facilities in 26 high-priority districts found only 29% of deliveries were monitored with a partograph, and only 32% of charts were complete.</li>
+        <li>In tribal Odisha, just 1% of charts were complete.</li>
+        <li>Nurses report filling it in after the delivery, when the warning it gives is too late.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="cols">
+        <div class="stat"><div class="big">29%</div><p>of deliveries monitored with a partograph</p></div>
+        <div class="stat"><div class="big">32%</div><p>of charts complete (1% in tribal Odisha)</p></div>
+        <div class="stat"><div class="big">~1.4 lakh</div><p>babies a year stillborn during labour (5 per 1,000 births)</p></div>
+        <div class="stat"><div class="big">88</div><p>maternal deaths per lakh live births (SRS 2020-22)</p></div>
+      </div>
+      <p>Prolonged and obstructed labour, which the partograph exists to catch, causes stillbirth, birth asphyxia, uterine rupture and maternal death.</p>
+    </div>
+  </div>
+  <p class="src">Sources: partograph use study (141 facilities, 26 districts, PubMed Central); intrapartum stillbirth rate, BMC Pregnancy and Childbirth 2026; SRS Special Bulletin on Maternal Mortality 2020-22; LaQshya guidelines, MoHFW.</p>
+</section>
+
+<section class="slide" data-n="3">
+  <h2>Why voice is essential here, not just convenient</h2>
+  <p class="quote">The reading is taken with both hands inside sterile gloves: one on the woman's abdomen, one doing a vaginal exam, or holding a Doppler. That's exactly when it has to be written down.</p>
+  <div class="cols">
+    <ul>
+      <li><b>Hands are sterile.</b> Touching a pen, paper or tablet means taking off gloves or contaminating them. So nurses remember numbers and write them later, or never.</li>
+      <li><b>Eyes must stay on the mother.</b> A screen pulls attention away during the moments that matter most.</li>
+      <li><b>One nurse, several women.</b> At night a single staff nurse or ANM often runs the labour room alone, with several women at different stages.</li>
+    </ul>
+    <ul>
+      <li><b>The clock is the hard part.</b> Heart rate every 30 minutes, BP and vaginal exam every 4 hours, for every bed. A voice that says "बेड 3, धड़कन चेक का समय" does the remembering.</li>
+      <li><b>Warnings need to be heard.</b> A red line on a chart nobody is looking at saves no one. A spoken alert, plus a call to the medical officer, does.</li>
+      <li><b>Low literacy demands are removed.</b> Nurses speak the way they already talk: Hindi with English medical words.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-n="4">
+  <h2>The solution: speak, hear it back, done</h2>
+  <div class="flow">
+    <div><b>1. Wake word</b>"वाणी…" Ordinary room talk is ignored.</div>
+    <div><b>2. Speak</b>"बेड तीन, छह सेंटीमीटर, धड़कन एक सौ छत्तीस"</div>
+    <div><b>3. Read-back</b>"बेड 3, सुनीता। 6 सेंटीमीटर। धड़कन एक, तीन, छह। सही है?"</div>
+    <div><b>4. Confirm</b>"हाँ". Saved with time and the exact words heard.</div>
+    <div><b>5. Rules check</b>WHO alert and action lines, abnormal heart rate, BP, fever, meconium</div>
+    <div><b>6. Act</b>Spoken alert, red banner, medical officer called and texted</div>
+  </div>
+  <div class="cols">
+    <ul>
+      <li><b>Wall dashboard</b> readable from across the room: one card per bed, colour-coded green, amber or red, with the next check due.</li>
+      <li><b>Live partograph</b> per woman: fetal heart rate band, cervicograph with alert and action lines, contractions, pulse, BP and temperature.</li>
+      <li><b>Spoken reminders</b> when each bed's checks fall due. Alerts repeat every 2 minutes until the nurse says "सुन लिया".</li>
+    </ul>
+    <ul>
+      <li><b>Voice commands for the whole labour:</b> admit ("नया मरीज़ बेड चार, नाम अनीता, पहला बच्चा"), status ("बेड तीन का हाल"), correction ("पिछला गलत"), referral and delivery.</li>
+      <li><b>Referral sheet</b>: the full partograph and readings, printable or shared on WhatsApp, so the woman arrives with her chart.</li>
+      <li><b>Escalation</b>: crossing the alert or action line, or ignoring any alert for 5 minutes, calls and texts the medical officer.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-n="5">
+  <h2>What we built for Round 2 (working, open source)</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><b>Runs with one command</b>, <code>docker compose up</code>, on port 3000. No key, no <code>.env</code>, no database.</li>
+        <li><b>Voice in:</b> browser speech recognition in Hindi (hi-IN) and English (en-IN). It also has an optional Sarvam saaras:v4 engine for 22 Indian languages, which shows "key not set" when there's no key.</li>
+        <li><b>Voice out:</b> spoken read-back, reminders and alerts in Hindi or English. The mic pauses while the app speaks so it never hears itself.</li>
+        <li><b>Hindi number understanding</b> written from scratch:
+          <ul>
+            <li>"एक सौ चालीस" and "ek sau chalis"</li>
+            <li>"one forty"</li>
+            <li>digit by digit, "एक चार शून्य"</li>
+            <li>सात versus साठ</li>
+            <li>decimals and Fahrenheit</li>
+          </ul>
+        </li>
+        <li><b>Seeded demo ward:</b> three women at different stages. Bed 3 is about to cross the alert line, so the core moment can be shown live.</li>
+      </ul>
+    </div>
+    <div>
+      <table>
+        <tr><th>Part</th><th>What it does</th></tr>
+        <tr><td>numbers.js, parser.js</td><td>Spoken Hindi or English → bed, name, dilatation, fetal heart rate, contractions, pulse, BP, temperature, liquor, intent</td></tr>
+        <tr><td>partograph.js</td><td>WHO alert and action lines, check schedule, impossible-value and dilatation-drop checks</td></tr>
+        <tr><td>app.js</td><td>Wake word, read-back and confirm conversation, reminders, escalation, audit log</td></tr>
+        <tr><td>chart.js</td><td>Live SVG partograph</td></tr>
+        <tr><td>server.js</td><td>Zero-dependency Node server; Sarvam proxy</td></tr>
+        <tr><td>tests</td><td>15 unit tests for the parser and partograph rules</td></tr>
+      </table>
+      <p>About 2,100 lines of original code, with zero npm dependencies.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-n="6">
+  <h2>Safety first: AI never decides what goes on the chart</h2>
+  <p class="quote">A wrong chart is worse than no chart. So speech becomes numbers through fixed, tested rules, and every number is confirmed by the nurse's own voice.</p>
+  <div class="cols">
+    <ul>
+      <li><b>Deterministic parser, no LLM</b> in the clinical path. The same words always give the same numbers, and the code can be audited and tested.</li>
+      <li><b>Read-back of every reading.</b> Heart rate and pulse are read digit by digit.</li>
+      <li><b>Impossible values are refused.</b> For a fetal heart rate of 250, it says "यह संभव नहीं लगता। फिर से बोलिए।"</li>
+      <li><b>Dilatation can't go backwards</b> silently: "पिछली बार 6 था, अब 4?"</li>
+    </ul>
+    <ul>
+      <li><b>No reply is never treated as yes.</b> After two silences, the reading is saved but marked amber as unconfirmed, and drawn dashed on the chart.</li>
+      <li><b>Wrong-bed guard.</b> If she names a woman on a different bed, the app asks which bed she means.</li>
+      <li><b>Corrections keep history.</b> The old value is kept, the chart is recalculated, and alerts are re-evaluated.</li>
+      <li><b>Full audit log:</b> time, bed, exact words heard, confirmed or not, and whether it was entered by voice or by typing.</li>
+      <li><b>Alerts follow published WHO thresholds:</b> heart rate &lt;110 or &gt;160, BP ≥140/90, temperature ≥38°C, meconium.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-n="7">
+  <h2>Who uses it, and how many</h2>
+  <div class="cols3">
+    <div class="stat"><div class="big">~1.8 crore</div><p>births a year in government facilities: 61.9% of India's roughly 2.9 crore births (NFHS-5; HMIS 2025-26 estimate). Every one should have a partograph.</p></div>
+    <div class="stat"><div class="big">~19,700</div><p>public facilities with labour rooms: 12,453 24x7 PHCs (June 2024), 6,492 CHCs and 804 district hospitals (March 2025).</p></div>
+    <div class="stat"><div class="big">1 phone</div><p>per labour room is enough. It serves every nurse on every shift, with no per-nurse login.</p></div>
+  </div>
+  <div class="cols" style="margin-top:6mm">
+    <ul>
+      <li><b>Primary users:</b> staff nurses and ANMs in 24x7 PHCs, CHCs and district hospitals, often alone at night with several women in labour.</li>
+      <li><b>Medical officers:</b> get a call and SMS with the facts (cervix, time, heart rate) instead of a vague phone call.</li>
+    </ul>
+    <ul>
+      <li><b>Referral hospitals:</b> receive the woman with a complete partograph.</li>
+      <li><b>District and state NHM managers:</b> see real labour monitoring data for LaQshya, instead of charts filled in for audits.</li>
+      <li><b>The real beneficiaries:</b> the mothers and newborns. Most are poor and rural, and have no say in how closely they're watched.</li>
+    </ul>
+  </div>
+  <p class="src">Sources: NFHS-5 (2019-21) India Fact Sheet; MoHFW HMIS 2025-26; Rural Health Statistics / MoHFW facility counts (31 Mar 2025); 24x7 PHC count, MoHFW, June 2024.</p>
+</section>
+
+<section class="slide" data-n="8">
+  <h2>Competition, honestly</h2>
+  <table>
+    <tr><th>Product</th><th>What it is</th><th>Voice?</th><th>Gap Prasav Vaani fills</th></tr>
+    <tr><td>Paper partograph (current standard)</td><td>Printed WHO chart</td><td>No</td><td>Needs free, clean hands and a pen; no reminders; no alerts</td></tr>
+    <tr><td>Janitri DAKSH; arcPartograph; DigiPartogram (2022 hackathon)</td><td>Tablet or app partographs</td><td>No, touch entry</td><td>Same sterile-hands problem; nurse must stop and tap</td></tr>
+    <tr><td>PartoCalc (Bangladesh, 2019)</td><td>Partograph app with voice commands</td><td>Basic</td><td>Bengali or English commands; not built for Indian mixed-language speech, multi-bed wards or spoken escalation</td></tr>
+    <tr><td>partosathi (2026)</td><td>Maternity dashboard</td><td>One minor feature</td><td>Voice is an add-on, not the way the product is used</td></tr>
+  </table>
+  <p style="margin-top:5mm"><b>Where we're different:</b></p>
+  <ul>
+    <li>Hands-free from start to finish: no tap needed after the shift starts.</li>
+    <li>Built for how Indian nurses actually speak: Hindi with English medical words, and Hindi number words.</li>
+    <li>One shared device runs the whole ward of several beds.</li>
+    <li>Read-back safety with digit-by-digit numbers.</li>
+    <li>Spoken reminders, plus automatic escalation to the medical officer.</li>
+  </ul>
+  <p>We don't claim nobody has thought of voice for partographs. We claim nobody has built it for the Indian labour room.</p>
+</section>
+
+<section class="slide" data-n="9">
+  <h2>Dependencies: voice tools and models, cost, and what could break</h2>
+  <table>
+    <tr><th>Dependency</th><th>Used for</th><th>Cost</th><th>Availability risk</th><th>Our fallback</th></tr>
+    <tr><td>Browser Web Speech API (Chrome/Edge, hi-IN, en-IN)</td><td>Default speech-to-text</td><td>Free</td><td>Audio goes to the browser vendor's servers; needs internet; no SLA; not in Firefox</td><td>Sarvam engine; typed input; on-device model planned</td></tr>
+    <tr><td>Sarvam saaras:v4 (translate mode)</td><td>Speech-to-text for 22 Indian languages</td><td>₹0.49 per audio minute pay-as-you-go (₹0.38 at volume); ₹100 free credit</td><td>Paid; internet; rate limits; single vendor</td><td>Engine interface is swappable; browser engine</td></tr>
+    <tr><td>Browser speechSynthesis</td><td>Read-back and alerts</td><td>Free</td><td>Hindi voice quality varies by device</td><td>Sarvam Bulbul text-to-speech (₹2–3 per 1,000 characters) or pre-recorded prompts</td></tr>
+    <tr><td>Telephony / SMS (production)</td><td>Calling the medical officer</td><td>Per call or SMS; provider to be chosen</td><td>Network coverage at night</td><td>Repeat calls, second contact, on-screen alarm</td></tr>
+    <tr><td>Rule engine and parser (ours)</td><td>All clinical logic</td><td>Free, runs locally</td><td>None external</td><td>n/a</td></tr>
+  </table>
+  <p style="margin-top:4mm"><b>Cost per delivery with Sarvam:</b> about 16 spoken readings in an 8-hour active labour, plus confirmations, is roughly 2–3 minutes of audio. That's about <b>₹1–1.5 per delivery</b>, or free with the browser engine. <b>Hardware:</b> one entry-level Android phone or tablet with a speaker per labour room (our estimate: about ₹10,000–12,000).</p>
+  <p class="src">Sarvam pricing from sarvam.ai/api-pricing and API docs, checked 29 Nov 2026. The per-delivery figure is our estimate.</p>
+</section>
+
+<section class="slide" data-n="10">
+  <h2>Launch plan</h2>
+  <div class="cols tight">
+    <div>
+      <p><b>Phase 0: Dec 2026 – Jan 2027 · Prove it in real voices</b></p>
+      <ul>
+        <li>Test with 10–15 staff nurses in a skills lab or simulated labour room in Odisha or Bihar.</li>
+        <li>Measure recognition of readings in real accents, with gloves, masks and labour-room noise. Tune the number words and wake word.</li>
+        <li>Add an offline, on-device speech model so rural PHCs with weak internet still work.</li>
+      </ul>
+      <p><b>Phase 1: Feb – Apr 2027 · 3-month district pilot</b></p>
+      <ul>
+        <li>10 CHCs and 24x7 PHCs in one high-burden district, with the District Health Society.</li>
+        <li>Compare against each facility's own paper-chart baseline.</li>
+        <li><b>Targets:</b> real-time monitoring from 29% to 80%+; complete charts from 32% to 80%+; alert to doctor's decision under 30 minutes; 95%+ of confirmed readings match a supervisor's observation.</li>
+      </ul>
+    </div>
+    <div>
+      <p><b>Phase 2: 2027–28 · State scale</b></p>
+      <ul>
+        <li>Pitch to the state NHM as a LaQshya tool, funded through the state Programme Implementation Plan (a per-labour-room licence). CSR and philanthropic funding cover the pilots.</li>
+        <li>Integrate with RCH and HMIS reporting, so the partograph also produces the monthly report.</li>
+        <li>Add WHO's newer Labour Care Guide alongside the partograph.</li>
+      </ul>
+      <p><b>Regulation and privacy</b></p>
+      <ul>
+        <li>Software that informs clinical management is likely a Class B medical device under India's Medical Device Rules. We'll start the CDSCO process during the pilot.</li>
+        <li>Patient data stays on the device. Cloud speech is used only with consent and a processing agreement, in line with the DPDP Act 2023.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-n="11">
+  <h2>Risks and how we handle them</h2>
+  <table>
+    <tr><th>Risk</th><th>Mitigation</th></tr>
+    <tr><td>A misheard number puts a wrong value on the chart</td><td>Read-back with digit-by-digit numbers and an explicit "हाँ"; impossible-value and backwards-dilatation checks; unconfirmed readings flagged amber; audit trail of the exact words heard</td></tr>
+    <tr><td>Labour-room noise (crying, family, fans)</td><td>Wake word; noise suppression on Sarvam capture; a phone placed near the bed; Phase 0 testing in real noise</td></tr>
+    <tr><td>Nurses don't trust or adopt it</td><td>It does the remembering and writing for them; the shared device needs no login; co-designed with nurses in Phase 0</td></tr>
+    <tr><td>Alert fatigue</td><td>Only WHO thresholds trigger alerts; one acknowledgement silences repeats; escalation only for alert or action line, or ignored alerts</td></tr>
+    <tr><td>Internet and power failures in rural PHCs</td><td>Data is stored locally; on-device speech planned; a phone battery outlasts power cuts</td></tr>
+    <tr><td>Over-reliance: the tool replaces clinical judgement</td><td>It records and reminds, but never diagnoses or recommends treatment; the doctor decides</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-n="12">
+  <h2>The ask, and why this wins</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Voice is the only practical input.</b> The nurse's hands are sterile at exactly the moment the data is created.</li>
+      <li><b>The stakes are life and death, and measurable.</b> Only 29% of deliveries are monitored today, and about 1.4 lakh babies a year are stillborn during labour.</li>
+      <li><b>It's built and runs today.</b> Hindi and English voice, safety checks, alert lines, reminders and escalation, all in one <code>docker compose up</code>.</li>
+      <li><b>It's cheap enough for a PHC:</b> one phone per labour room, and voice that's free or about ₹1.5 per delivery.</li>
+    </ul>
+    <div>
+      <p class="quote">"वाणी, बेड तीन, छह सेंटीमीटर, धड़कन एक सौ छत्तीस."<br>"बेड 3, सुनीता, अलर्ट लाइन पार। डॉक्टर को बुलाइए।"</p>
+      <p><b>Next:</b> a nursing college or district health society partner for Phase 0 testing, and a district for the 3-month pilot.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-n="13">
+  <h2>Sources</h2>
+  <ul style="font-size:11pt">
+    <li>Partograph use in India: study of 141 public health facilities in 26 high-priority districts (29% monitored, 32% complete). PubMed Central.</li>
+    <li>Partograph completion in tribal Odisha (1% complete) and the mentoring programme reaching 81% completeness. PubMed Central.</li>
+    <li>Intrapartum stillbirth rate of 5 per 1,000 births, nationally representative. BMC Pregnancy and Childbirth, 2026.</li>
+    <li>Institutional births 88.6% and public-facility births 61.9%. National Family Health Survey 5 (2019-21), India Fact Sheet.</li>
+    <li>About 2.9 crore estimated births a year. MoHFW HMIS, 2025-26.</li>
+    <li>Maternal mortality of 88 per lakh live births. Sample Registration System Special Bulletin, 2020-22.</li>
+    <li>Facility counts: 32,411 PHCs, 6,492 CHCs and 804 district hospitals (31 Mar 2025); 12,453 24x7 PHCs (June 2024). MoHFW.</li>
+    <li>LaQshya Labour Room Quality Improvement Initiative guidelines. MoHFW.</li>
+    <li>WHO modified partograph, the alert and action lines, and monitoring intervals. WHO.</li>
+    <li>Sarvam AI speech-to-text API (saaras:v4) documentation and pricing (docs.sarvam.ai, sarvam.ai/api-pricing), checked 29 Nov 2026.</li>
+    <li>Competitors: PartoCalc (2019), partosathi (2026), Janitri DAKSH, arcPartograph, DigiPartogram (2022).</li>
+  </ul>
+</section>
+
+</body>
+</html>

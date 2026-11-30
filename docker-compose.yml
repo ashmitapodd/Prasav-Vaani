@@ -1,0 +1,9 @@
+services:
+  prasav-vaani:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # Optional. Leave empty to use the browser's own speech recognition (no key needed).
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+    restart: unless-stopped
