@@ -64,6 +64,25 @@ function makeEngine() {
   }
 }
 
+// ---------- LLM-powered intent extraction with fallback to local parser ----------
+
+async function smartParse(text, { mode = 'idle', bed = null } = {}) {
+  if (!app.sarvamAvailable) return parse(text);
+  try {
+    const r = await fetch('/api/extract', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, mode, pendingBed: bed, conversationHistory: app.conversation.slice(0, 6) }),
+    });
+    if (!r.ok) return parse(text);
+    const result = await r.json();
+    if (result.error) return parse(text);
+    return result;
+  } catch {
+    return parse(text);
+  }
+}
+
 // ---------- conversation ----------
 
 function log(who, text) {
@@ -94,23 +113,24 @@ async function handle(text, { typed }) {
   let heard = text.trim();
   // Sarvam's translate mode can render the wake word "वाणी" as its meaning, "voice".
   if (app.engineKind === 'sarvam' && !typed) heard = heard.replace(/^\s*voice\b/i, 'Vaani');
+  // Fix common Sarvam STT mis-transcriptions
+  if (app.engineKind === 'sarvam' && !typed) {
+    heard = heard
+      .replace(/\bbad\s+(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/gi, 'bed $1')
+      .replace(/\bBedford\b/gi, 'bed four')
+      .replace(/\bBedroom\b/gi, 'bed room')
+      .replace(/\bbet\s+(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/gi, 'bed $1')
+      .replace(/\bbed\s+number\s+/gi, 'bed ');
+  }
   if (!heard) return;
 
   if (app.mode === 'idle') {
     const hasOpenAlert = openAlerts().some((a) => !a.ack);
-    if (!typed && !hasWakeWord(heard)) {
-      if (hasOpenAlert && isAck(heard)) { log('nurse', heard); return acknowledge(null); }
-      log('ignored', heard);
-      return;
+    if (!typed && !hasWakeWord(heard) && hasOpenAlert && isAck(heard)) {
+      log('nurse', heard); return acknowledge(null);
     }
     log('nurse', heard);
-    const rest = typed && !hasWakeWord(heard) ? heard : stripWakeWord(heard);
-    if (!tokenize(rest).length) {
-      setMode('command');
-      await say(t().listening);
-      waitForAnswer(resetConversation);
-      return;
-    }
+    const rest = hasWakeWord(heard) ? stripWakeWord(heard) : heard;
     return command(rest, typed);
   }
 
@@ -123,19 +143,27 @@ async function handle(text, { typed }) {
   }
   if (app.mode === 'command') return command(body, typed);
   if (app.mode === 'confirm') return answerConfirm(body);
+  if (app.mode === 'ask_name') return answerName(body);
   if (app.mode === 'which_field') return answerWhichField(body);
   if (app.mode === 'which_bed') return answerWhichBed(body);
 }
 
 async function command(text, typed) {
-  const p = parse(text);
+  const p = await smartParse(text, { mode: app.mode, bed: app.pending?.bed });
   if (p.intent === 'ack') return acknowledge(p.bed);
   if (p.intent === 'cancel') { resetConversation(); return say(t().cancelled); }
+
+  // LLM understood this as a name response (e.g. while in ask_name mode but arrived here)
+  if (p.intent === 'name' && p.name && app.pending?.intent === 'admit') {
+    app.pending.name = p.name;
+    app.pending.raw += ` → ${text}`;
+    return continuePending();
+  }
 
   if (p.intent === 'status' && p.bed == null) return wardStatus();
   if (!p.intent) {
     resetConversation();
-    return say(t().notUnderstood);
+    return say(p.clarify || t().notUnderstood);
   }
 
   app.pending = { intent: p.intent, bed: p.bed, name: p.name, primi: p.primi, fields: { ...p.fields }, raw: text, typed };
@@ -151,7 +179,12 @@ async function command(text, typed) {
 async function continuePending() {
   const pd = app.pending;
   if (pd.intent === 'admit') {
-    if (!pd.name) pd.name = app.lang === 'hi' ? 'नई मरीज़' : 'New patient';
+    if (!pd.name) {
+      setMode('ask_name');
+      await say(app.lang === 'hi' ? `बेड ${pd.bed}, मरीज़ का नाम क्या है?` : `Bed ${pd.bed}, what is the patient's name?`);
+      waitForAnswer(resetConversation);
+      return;
+    }
     return askConfirm(admitReadback(pd));
   }
 
@@ -226,7 +259,8 @@ async function onConfirmSilence() {
 
 async function answerConfirm(text) {
   if (isYes(text)) { clearTimeout(app.waitTimer); return commit(true); }
-  const p = parse(text);
+  const p = await smartParse(text, { mode: 'confirm', bed: app.pending?.bed });
+  if (p.intent === 'ack') { clearTimeout(app.waitTimer); return commit(true); }
   if (Object.keys(p.fields).length) {
     Object.assign(app.pending.fields, p.fields);
     app.pending.raw += ` → ${text}`;
@@ -247,8 +281,21 @@ async function answerConfirm(text) {
   waitForAnswer(onConfirmSilence);
 }
 
+async function answerName(text) {
+  const p = await smartParse(text, { mode: 'ask_name', bed: app.pending?.bed });
+  const name = p.name || text.trim();
+  if (!name) {
+    await say(app.lang === 'hi' ? 'नाम समझ नहीं आया, फिर से बोलिए।' : 'Name not understood, please say it again.');
+    waitForAnswer(resetConversation);
+    return;
+  }
+  app.pending.name = name;
+  app.pending.raw += ` → ${name}`;
+  return continuePending();
+}
+
 async function answerWhichField(text) {
-  const p = parse(text);
+  const p = await smartParse(text, { mode: 'which_field', bed: app.pending?.bed });
   if (!Object.keys(p.fields).length && app.pending.askField) {
     const n = mergeNumbers(tokenize(text)).find((x) => x.n != null)?.n;
     if (n != null) p.fields[app.pending.askField] = n;
@@ -265,9 +312,11 @@ async function answerWhichField(text) {
 }
 
 async function answerWhichBed(text) {
-  const p = parse(text);
+  const p = await smartParse(text, { mode: 'which_bed' });
   let bed = p.bed;
   if (bed == null) bed = mergeNumbers(tokenize(text)).find((x) => x.n != null && x.n >= 1 && x.n <= 30)?.n ?? null;
+  // fallback: plain digit like "4" or "04"
+  if (bed == null) { const n = parseInt(text.trim(), 10); if (!isNaN(n) && n >= 1 && n <= 30) bed = n; }
   if (bed == null) {
     await say(t().whichBed);
     waitForAnswer(resetConversation);
@@ -463,7 +512,7 @@ const DUE_WORD = {
 
 async function tick() {
   render();
-  if (!app.started || app.mode !== 'idle' || app.busy) return;
+  if (!app.started || app.mode !== 'idle' || app.busy || app.micPaused) return;
   app.busy = true;
   try {
     const now = Date.now();
@@ -565,7 +614,7 @@ function renderCalls() {
 }
 
 function renderMode() {
-  const labels = { idle: app.lang === 'hi' ? 'कहिए "वाणी…"' : 'Say "Vaani…"', command: 'Listening for command', confirm: 'Waiting for yes / no', which_field: 'Say the corrected value', which_bed: 'Which bed?' };
+  const labels = { idle: app.lang === 'hi' ? 'सुन रही है…' : 'Listening…', command: 'Listening for command', confirm: 'Waiting for yes / no', ask_name: app.lang === 'hi' ? 'मरीज़ का नाम बोलिए' : 'Say patient name', which_field: 'Say the corrected value', which_bed: 'Which bed?' };
   $('#mode').textContent = labels[app.mode];
   $('#mode').className = `mode ${app.mode}`;
 }
@@ -599,14 +648,17 @@ function showReferral(p) {
 
 async function startShift() {
   app.started = true;
+  app.micPaused = false;
   $('#start').hidden = true;
+  $('#pause-mic').hidden = false;
   makeEngine();
   app.engine.start?.();
   speaker.chime();
-  await say(app.lang === 'hi' ? 'शिफ्ट शुरू। वाणी सुन रही है।' : 'Shift started. Vaani is listening.');
+  await say(app.lang === 'hi' ? 'शिफ्ट शुरू। सीधे बोलिए।' : 'Shift started. Speak anytime, no wake word needed.');
 }
 
 function setup() {
+  $('#start').disabled = true;
   $('#lang').value = app.lang;
   $('#lang').addEventListener('change', (e) => {
     app.lang = e.target.value;
@@ -620,6 +672,20 @@ function setup() {
     if (app.started) { makeEngine(); app.engine.start(); }
   });
   $('#start').addEventListener('click', startShift);
+  $('#pause-mic').addEventListener('click', () => {
+    if (!app.started) return;
+    app.micPaused = !app.micPaused;
+    if (app.micPaused) {
+      app.engine?.pause();
+      $('#pause-mic').textContent = '▶ Resume mic';
+      $('#pause-mic').classList.add('paused');
+      resetConversation();
+    } else {
+      app.engine?.resume();
+      $('#pause-mic').textContent = '⏸ Pause mic';
+      $('#pause-mic').classList.remove('paused');
+    }
+  });
   $('#mute').addEventListener('click', () => {
     speaker.muted = !speaker.muted;
     $('#mute').textContent = speaker.muted ? 'Unmute voice' : 'Mute voice';
@@ -659,7 +725,8 @@ function setup() {
     const opt = $('#engine option[value="sarvam"]');
     opt.disabled = !c.sarvam;
     opt.textContent = c.sarvam ? 'Sarvam (22 languages)' : 'Sarvam: SARVAM_API_KEY not set';
-  }).catch(() => {});
+    $('#start').disabled = false;
+  }).catch(() => { $('#start').disabled = false; });
 
   renderSamples();
   renderMode();

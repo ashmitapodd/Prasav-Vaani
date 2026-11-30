@@ -68,6 +68,9 @@ h1 .hi { color: var(--brand); font-weight: 600; margin-left: .3rem; }
 }
 .start { background: var(--brand); color: #fff; border: 0; font-weight: 700; padding: .65rem 1.2rem; font-size: 1rem; }
 .start[hidden] { display: none; }
+.pause-mic { background: #e65100; color: #fff; border: 0; font-weight: 600; padding: .55rem 1rem; font-size: .95rem; border-radius: 6px; cursor: pointer; }
+.pause-mic.paused { background: #2e7d32; }
+.pause-mic[hidden] { display: none; }
 .mic, .mode { padding: .3rem .7rem; border-radius: 999px; font-size: .9rem; background: #eee; }
 .mic.listening { background: #e8f5e9; color: var(--green); }
 .mic.listening::before { content: "●"; margin-right: .35rem; animation: pulse 1s infinite alternate; }

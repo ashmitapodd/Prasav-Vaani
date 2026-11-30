@@ -5,7 +5,8 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "start": "node server.js",
+    "start": "node --env-file=.env server.js",
+    "start:no-env": "node server.js",
     "test": "node --test test/*.test.js"
   },
   "engines": {
